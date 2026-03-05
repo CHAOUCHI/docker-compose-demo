@@ -1,0 +1,32 @@
+services:
+  front:
+    build: 
+      context : ./front
+      args: # Déclarez ici les variables d'envrionnements de vite (habituelement le .env du front)
+        - VITE_API_HOST=http://whiletrue.fr:3006 # A Modifier avant docker compose build
+    image: chaouchi/demo-compose-front
+    ports:
+      - "8006:80"
+
+  back:
+    build: ./back
+    image: chaouchi/demo-compose-back
+    ports:
+      - "3006:3000"
+    environment:
+      - JWT_SECRET=massi
+    depends_on:
+      bdd:
+        condition: service_healthy
+    
+  bdd:
+    image: mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=app-database
+    healthcheck:
+      test: ["CMD","mysql","-uroot","-proot","--database=app-database"]
+      retries: 1
+      start_period: 3s
+    
+      
